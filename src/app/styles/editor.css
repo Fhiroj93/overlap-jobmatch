@@ -1,0 +1,539 @@
+/*
+ * The first screen: two halves of ink with a lens between them. The moving picture is drawn on a canvas behind it.
+ * Until the script runs, .seam-print and the backgrounds of the halves show the same picture in plain CSS.
+ */
+.editor {
+  --word: min(22.2vw, 38svh);
+  --word-top: 10.5svh;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 0 1fr;
+  min-height: 100svh;
+  margin-top: -100svh;
+}
+.stage[data-view="edit"]:not([data-ink]) .editor {
+  background: linear-gradient(90deg, var(--fill-you) 50%, var(--fill-job) 50%);
+}
+.editor[data-leaving] {
+  position: absolute;
+  inset: 0 0 auto;
+  margin-top: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+}
+.editor[data-leaving] .stage-word {
+  visibility: hidden;
+}
+
+.half {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 100svh;
+  padding: calc(var(--word-top) + var(--word) * 0.61) calc(8.1vw + 26px) 24px 4vw;
+  color: var(--text);
+}
+.half[data-side="job"] {
+  padding-inline: calc(8.1vw + 26px) 4vw;
+}
+.half .stage-word {
+  top: var(--word-top);
+}
+.half[data-side="you"] .stage-word {
+  left: 4vw;
+}
+.half[data-side="job"] .stage-word {
+  right: 4.9vw;
+}
+
+.stage-word {
+  position: absolute;
+  font-weight: 900;
+  font-size: var(--word, min(22.2vw, 38svh));
+  line-height: 0.8;
+  letter-spacing: -0.05em;
+  user-select: none;
+}
+.stage-word[data-word="you"] {
+  color: var(--word-you);
+}
+.stage-word[data-word="job"] {
+  color: var(--word-job);
+}
+
+/* The sheet of paper. Cut by hand, so its edges are not quite parallel. The text on it stays straight. */
+.paper {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 210px;
+  padding: 18px 24px 16px;
+  background: var(--paper);
+  color: var(--paper-text);
+  clip-path: polygon(0 0.9%, 99.4% 0, 100% 99.3%, 0.7% 100%);
+  transition: scale 420ms cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.half[data-side="job"] .paper {
+  clip-path: polygon(0.6% 0, 100% 0.7%, 99.3% 100%, 0 99.4%);
+}
+.half[data-over] .paper {
+  scale: 1.035;
+}
+.paper-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+.paper-label {
+  font-weight: 800;
+  font-size: 22px;
+  letter-spacing: -0.015em;
+}
+.paper-file {
+  min-height: 44px;
+  padding: 0 4px;
+  font-weight: 700;
+  font-size: 16px;
+  text-decoration: underline;
+  text-decoration-color: var(--side);
+  text-decoration-thickness: 4px;
+  text-underline-offset: 5px;
+  transition: text-underline-offset 160ms ease-out;
+}
+.paper-file:hover {
+  text-underline-offset: 2px;
+}
+.half[data-side="you"] {
+  --side: var(--ink-you);
+}
+.half[data-side="job"] {
+  --side: var(--ink-job);
+}
+.paper-text {
+  flex: 1;
+  width: 100%;
+  min-height: 90px;
+  resize: none;
+  background: transparent;
+  color: inherit;
+  font-size: 17px;
+  line-height: 1.5;
+  caret-color: var(--ink-both);
+  scrollbar-width: thin;
+  scrollbar-color: var(--side) transparent;
+}
+.paper-text::placeholder {
+  color: inherit;
+  opacity: 0.7;
+  font-size: 1.24em;
+  line-height: 1.32;
+}
+.paper-text:focus-visible {
+  outline: none;
+}
+/* The whole sheet shows the focus: a line of the side's own ink under the text. */
+.paper-text + * {
+  position: relative;
+}
+.paper-foot {
+  position: relative;
+  padding-top: 12px;
+  font-size: 15.5px;
+  line-height: 1.35;
+}
+.paper-foot::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--side);
+  scale: 0.12 1;
+  transform-origin: left;
+  transition: scale 420ms cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.paper:focus-within .paper-foot::before,
+.half[data-over] .paper-foot::before {
+  scale: 1 1;
+}
+.paper-drop {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  background: var(--ink-both);
+  color: var(--wine);
+  font-weight: 900;
+  font-size: clamp(34px, 4.4vw, 64px);
+  letter-spacing: -0.04em;
+}
+.paper-name {
+  margin-top: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paper-advice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  margin-bottom: 8px;
+  padding: 8px 14px 10px;
+  background: var(--ink-both);
+  color: var(--wine);
+  font-weight: 600;
+}
+.paper-advice p {
+  flex: 1 1 220px;
+}
+.paper-advice button {
+  min-height: 40px;
+  padding: 0 14px;
+  background: var(--wine);
+  color: var(--ink-both);
+  font-weight: 800;
+}
+
+/* What we recognised so far */
+.found {
+  position: relative;
+}
+.found-counts {
+  font-weight: 800;
+  font-size: 17px;
+  font-variant-numeric: tabular-nums;
+}
+.found-empty {
+  opacity: 0.8;
+}
+.found-labels {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  height: 31px;
+  margin-top: 8px;
+  overflow: hidden;
+}
+.found-labels li {
+  padding: 5px 10px 7px;
+  background: #3b0a1e;
+  color: var(--side);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 19px;
+  animation: stick 380ms cubic-bezier(0.3, 1.7, 0.5, 1) backwards;
+}
+.found-labels li:nth-child(2n) {
+  animation-delay: 50ms;
+}
+.found-labels li:nth-child(3n) {
+  animation-delay: 110ms;
+}
+@keyframes stick {
+  from {
+    scale: 0;
+    rotate: -9deg;
+  }
+}
+:root[data-theme="dark"] .found-labels li {
+  background: var(--side);
+  color: #3b0a1e;
+}
+
+.editor-line {
+  min-height: 82px;
+  margin-top: 18px;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.editor-line :is(h1, b) {
+  display: block;
+  margin-bottom: 3px;
+  font-weight: 900;
+  font-size: 29px;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+.half[data-side="job"] .editor-line {
+  text-align: right;
+}
+
+/* Tabs for up to five adverts */
+.tabs {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 5px;
+  height: 44px;
+  margin-top: -44px;
+}
+.tab {
+  display: flex;
+  min-width: 0;
+  background: #3b0a1e;
+  color: var(--ink-job);
+}
+.tab[data-active] {
+  background: var(--paper);
+  color: var(--paper-text);
+}
+.tab-open {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 44px;
+  height: 44px;
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 15.5px;
+}
+.tab-number {
+  font-weight: 900;
+  font-size: 19px;
+}
+.tab-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab:not([data-active]) .tab-name {
+  display: none;
+}
+.tab-close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 44px;
+}
+.tab-add {
+  height: 44px;
+  margin-left: auto;
+  padding: 0 16px;
+  background: var(--ink-both);
+  color: #3b0a1e;
+  font-weight: 800;
+  font-size: 16px;
+  white-space: nowrap;
+  translate: 0 1px;
+  transition: translate 200ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+.tab-add:hover {
+  translate: 0 -4px;
+}
+.tab-short {
+  display: none;
+}
+
+/* The lens between the halves, and the big button in it */
+.seam {
+  position: relative;
+  z-index: 2;
+  align-self: start;
+  width: 0;
+  height: 0;
+  margin-top: 50svh;
+}
+.seam-print {
+  --lens: clamp(118px, 11.5vw, 340px);
+  --reach: 260.4svh;
+  position: absolute;
+  left: -50vw;
+  top: -50svh;
+  width: 100vw;
+  height: 100svh;
+  pointer-events: none;
+  background:
+    radial-gradient(circle var(--reach) at calc(50% - var(--reach) + var(--lens) / 2) 50%, transparent calc(100% - 0.5px), var(--fill-job)),
+    radial-gradient(circle var(--reach) at calc(50% + var(--reach) - var(--lens) / 2) 50%, transparent calc(100% - 0.5px), var(--fill-you)),
+    var(--ink-both);
+  z-index: -1;
+}
+.stage[data-ink] .seam-print {
+  display: none;
+}
+.go {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 150px;
+  height: 150px;
+  margin: -75px;
+  isolation: isolate;
+  color: var(--ink-both);
+  font-weight: 800;
+  font-size: 23px;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  border-radius: 50%;
+}
+.go::before,
+.go::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  z-index: -2;
+  border-radius: 50%;
+  background: var(--ink-you);
+  transition: translate 420ms cubic-bezier(0.3, 1.9, 0.45, 1);
+}
+.go::after {
+  background: var(--ink-job);
+}
+.go-text {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  border-radius: 50%;
+  background: #3b0a1e;
+  transition: scale 320ms cubic-bezier(0.3, 1.8, 0.5, 1);
+}
+.go:hover::before,
+.go:focus-visible::before,
+.go[data-step="match"]::before,
+.go[data-step="compare"]::before {
+  translate: -13px 0;
+}
+.go:hover::after,
+.go:focus-visible::after,
+.go[data-step="match"]::after,
+.go[data-step="compare"]::after {
+  translate: 13px 0;
+}
+.go:hover::before {
+  translate: -19px 0;
+}
+.go:hover::after {
+  translate: 19px 0;
+}
+.go:active::before,
+.go:active::after {
+  translate: 0 0;
+  transition-duration: 70ms;
+}
+.go:active .go-text {
+  scale: 0.95;
+}
+
+@media (max-width: 819px) {
+  .editor {
+    --word: 38vw;
+    --word-top: 62px;
+    grid-template-columns: none;
+    grid-template-rows: auto 0 auto;
+    min-height: 0;
+  }
+  .stage[data-view="edit"]:not([data-ink]) .editor {
+    background: none;
+  }
+  .half,
+  .half[data-side="job"] {
+    min-height: 0;
+    padding: calc(var(--word-top) + var(--word) * 0.56) 14px 62px;
+  }
+  .stage[data-view="edit"]:not([data-ink]) .half[data-side="you"] {
+    background: var(--fill-you);
+  }
+  .stage[data-view="edit"]:not([data-ink]) .half[data-side="job"] {
+    background: var(--fill-job);
+  }
+  .half[data-side="job"] {
+    --word-top: 62px;
+    padding-bottom: 20px;
+  }
+  .half[data-side="you"] .stage-word,
+  .half[data-side="job"] .stage-word {
+    left: 3vw;
+    right: auto;
+  }
+  .paper {
+    min-height: 0;
+    padding: 8px 16px 12px;
+  }
+  .paper-text {
+    min-height: 74px;
+    height: 74px;
+    font-size: 16px;
+    line-height: 1.4;
+  }
+  .paper-label {
+    font-size: 19px;
+  }
+  .paper-foot {
+    padding-top: 9px;
+    font-size: 14.5px;
+  }
+  .found-counts {
+    font-size: 15.5px;
+  }
+  .found-labels {
+    display: none;
+  }
+  .editor-line {
+    min-height: 0;
+    margin-top: 14px;
+    font-size: 15.5px;
+  }
+  .editor-line :is(h1, b) {
+    font-size: 21px;
+  }
+  .half[data-side="job"] .editor-line {
+    text-align: left;
+  }
+  /* The headline stands beside the word "You", where the phone has room for it. */
+  .half[data-side="you"] .editor-line {
+    position: absolute;
+    left: 67vw;
+    right: 12px;
+    top: 66px;
+    margin: 0;
+  }
+  .half[data-side="you"] .editor-line p {
+    display: none;
+  }
+  .half[data-side="you"] .editor-line h1 {
+    font-size: min(5.2vw, 23px);
+    line-height: 1.02;
+  }
+  .tabs {
+    margin-top: -44px;
+  }
+  .tab-add {
+    font-size: 15px;
+    padding: 0 14px;
+  }
+  .tab-long {
+    display: none;
+  }
+  .tab-short {
+    display: inline;
+  }
+  .seam {
+    margin: 0;
+    justify-self: center;
+  }
+  .seam-print {
+    --lens: 84px;
+    --reach: 325vw;
+    left: -50vw;
+    top: -70px;
+    width: 100vw;
+    height: 140px;
+    background:
+      radial-gradient(circle var(--reach) at 50% calc(50% - var(--reach) + var(--lens) / 2), transparent calc(100% - 0.5px), var(--fill-job)),
+      radial-gradient(circle var(--reach) at 50% calc(50% + var(--reach) - var(--lens) / 2), transparent calc(100% - 0.5px), var(--fill-you)),
+      var(--ink-both);
+  }
+  .go {
+    width: 104px;
+    height: 104px;
+    margin: -52px;
+    font-size: 17px;
+  }
+}

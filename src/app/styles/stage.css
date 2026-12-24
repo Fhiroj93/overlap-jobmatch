@@ -1,0 +1,475 @@
+/* The two discs and everything inside them. The script in src/lib/motion moves these elements, this file only draws them. */
+.stage {
+  --word: min(22.2vw, 38svh);
+  position: relative;
+  background: var(--ground);
+  /* The two big words travel with the discs. They must not travel into the next section. */
+  overflow: clip;
+}
+.stage[data-view="match"] {
+  height: 165svh;
+}
+.stage-screen {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+}
+.stage-screen > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.stage-screen > .stage-word {
+  left: 0;
+  top: 0;
+}
+.disc-box {
+  position: absolute;
+  left: 29.5vw;
+  right: 5vw;
+  top: 72px;
+  bottom: 104px;
+  visibility: hidden;
+}
+
+/* The number in the lens */
+.stage-number {
+  position: absolute;
+  left: 0;
+  top: 0;
+  font-size: calc(var(--r, 300px) * 0.54);
+  font-weight: 900;
+  line-height: 0.76;
+  letter-spacing: -0.055em;
+  /* Tight letters leave the box too narrow by one step. This puts the number in the exact middle. */
+  padding-right: 0.055em;
+  font-variant-numeric: tabular-nums;
+  color: var(--wine);
+  pointer-events: none;
+  will-change: transform;
+}
+.stage-number[data-unknown] {
+  visibility: hidden;
+}
+.stage-gain {
+  position: absolute;
+  left: 100%;
+  top: -0.32em;
+  margin-left: 0.2em;
+  padding: 0.16em 0.32em 0.2em;
+  background: var(--ink-job);
+  font-size: 0.2em;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  clip-path: polygon(0 5%, 98% 0, 100% 95%, 2% 100%);
+  animation: stamp 420ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes stamp {
+  from {
+    scale: 0;
+    rotate: -20deg;
+  }
+}
+
+/* Skills. Solid is a must-have, tinted is an extra wish, plain words are only yours. */
+.stage-labels {
+  position: absolute;
+  inset: 0;
+  transform-origin: 0 0;
+}
+.label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab !important;
+  color: var(--wine);
+  font-weight: 700;
+  line-height: 1;
+  will-change: transform;
+}
+/* Small labels are still easy to catch with a finger. */
+.label::before {
+  content: "";
+  position: absolute;
+  inset: 50% 0 auto;
+  height: 44px;
+  translate: 0 -50%;
+}
+.label[data-size="0"] {
+  font-size: 16px;
+}
+.label[data-size="1"] {
+  font-size: 19px;
+}
+.label[data-size="2"] {
+  font-size: 25px;
+  letter-spacing: -0.015em;
+}
+.label-face {
+  position: relative;
+  display: block;
+  padding: 0.44em 0.62em 0.52em;
+  clip-path: polygon(0 5%, 99.2% 0, 100% 95%, 0.8% 100%);
+  transition:
+    scale 200ms cubic-bezier(0.3, 1.7, 0.5, 1),
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+.label[data-tone="solid"] .label-face {
+  background: var(--wine);
+  color: var(--ink-both);
+}
+.label[data-tone="solid"][data-zone="job"] .label-face {
+  color: var(--ink-job);
+}
+/* These two have the colour of their disc, so that they can be read where they look over its edge. */
+.label[data-tone="plain"] .label-face {
+  background: var(--ink-you);
+}
+.label[data-tone="tint"] .label-face {
+  background: color-mix(in srgb, var(--ink-both) 85%, var(--wine));
+}
+.label[data-tone="tint"][data-zone="job"] .label-face {
+  background: color-mix(in srgb, var(--ink-job) 85%, var(--wine));
+}
+/* Something close: the end of the label is already dipped in orange. */
+.label[data-state="close"] .label-face {
+  padding-right: 1.15em;
+}
+.label[data-state="close"] .label-face::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: 0.55em;
+  background: var(--ink-both);
+}
+/* A skill you only try out keeps the colour of the job until you have really learned it. */
+.label[data-state="learned"] .label-face,
+.label[data-state="covered"] .label-face {
+  background: var(--ink-job);
+  color: var(--wine);
+}
+.label:hover .label-face {
+  scale: 1.07;
+}
+.label[data-kind="extra"]:hover .label-face {
+  background: color-mix(in srgb, var(--ink-you) 88%, var(--wine));
+}
+.label[data-held] {
+  cursor: grabbing !important;
+  z-index: 5;
+}
+.label:focus-visible {
+  outline: none;
+  z-index: 4;
+}
+.label:focus-visible .label-face {
+  clip-path: none;
+  outline: 3px solid var(--wine);
+  outline-offset: 3px;
+}
+
+/* On a desktop the verdict and the sum stand in different corners. On a phone they are one block, so they can never run into each other. */
+.words {
+  display: contents;
+}
+
+/* The verdict. The words are printed when the discs meet: the script sets data-met at that moment. */
+.job-name,
+.verdict,
+.strip {
+  opacity: calc(1 - var(--flood, 0) * 3.4);
+}
+.stage:not([data-met]) :is(.job-name, .verdict, .strip) {
+  visibility: hidden;
+}
+.stage[data-met] .job-name {
+  animation: arrive 500ms 700ms ease-out backwards;
+}
+.stage[data-met] .verdict-word > span {
+  animation: print-up 520ms cubic-bezier(0.2, 0.9, 0.3, 1) backwards;
+}
+.stage[data-met] .verdict-text {
+  animation: arrive 500ms 620ms ease-out backwards;
+}
+.stage[data-met] .verdict .button {
+  animation: arrive 400ms 760ms ease-out backwards;
+}
+.stage[data-met] .strip {
+  animation: arrive 500ms 420ms ease-out backwards;
+}
+.job-name {
+  position: absolute;
+  left: 2.8vw;
+  top: 92px;
+  width: 25vw;
+  font-size: 17px;
+  line-height: 1.35;
+}
+.job-sample {
+  font-weight: 800;
+}
+.job-title {
+  margin-bottom: 4px;
+  font-weight: 800;
+  font-size: 27px;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+.verdict {
+  position: absolute;
+  left: 2.8vw;
+  bottom: 124px;
+  width: 27.5vw;
+}
+.verdict-title {
+  font-weight: 900;
+  font-size: min(6.5vw, 11.5svh);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+.verdict-title[data-long] {
+  font-size: min(5.1vw, 9.5svh);
+  line-height: 0.88;
+}
+.verdict-word {
+  display: inline-block;
+  overflow: hidden;
+  margin: -0.06em -0.05em -0.22em;
+  padding: 0.06em 0.05em 0.22em;
+}
+.verdict-word > span {
+  display: inline-block;
+  white-space: pre;
+}
+@keyframes print-up {
+  from {
+    translate: 0 150%;
+  }
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+  }
+}
+.verdict-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 20px;
+}
+.verdict-text {
+  margin: 20px 0 18px;
+  max-width: 36ch;
+  font-size: 17.5px;
+  line-height: 1.42;
+}
+
+/* The sum under everything, and a note about the label in your hand */
+.strip {
+  position: absolute;
+  inset: auto 2.8vw 20px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 48px;
+}
+.sum {
+  display: flex;
+  gap: 14px;
+}
+.sum dt {
+  margin-bottom: 5px;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+.sum dd {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.9;
+}
+.sum b {
+  font-size: 44px;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  animation: bump 340ms cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+@keyframes bump {
+  from {
+    translate: 0 -0.22em;
+    scale: 1.18;
+  }
+}
+.sum small {
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.sum-sign {
+  margin-right: 5px;
+  font-size: 32px;
+  font-weight: 500;
+}
+.sum-part:first-child dt,
+.sum-part:first-child dd {
+  padding-left: 0;
+}
+.sum-part dt {
+  padding-left: 30px;
+}
+.readout {
+  flex: 0 1 430px;
+  min-height: 74px;
+  font-size: 16.5px;
+  line-height: 1.35;
+}
+.readout p {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+@media (max-width: 819px) {
+  .stage {
+    --word: 38vw;
+  }
+  .disc-box {
+    left: 14px;
+    right: 14px;
+    top: 92px;
+    bottom: 222px;
+  }
+  .stage-number {
+    font-size: calc(var(--r, 170px) * 0.64);
+  }
+  .label[data-size="0"] {
+    font-size: 13.5px;
+  }
+  .label[data-size="1"] {
+    font-size: 15px;
+  }
+  .label[data-size="2"] {
+    font-size: 18px;
+  }
+  .job-name {
+    left: 16px;
+    right: 16px;
+    top: 54px;
+    display: flex;
+    align-items: center;
+    gap: 0 10px;
+    width: auto;
+    font-size: 14.5px;
+    white-space: nowrap;
+  }
+  .job-title {
+    margin: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    text-wrap: nowrap;
+    font-size: 16px;
+  }
+  .job-place {
+    display: none;
+  }
+  .job-name .button {
+    margin-left: auto;
+    font-size: 15px;
+  }
+  .words {
+    position: absolute;
+    inset: auto 16px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .verdict,
+  .strip {
+    position: static;
+    width: auto;
+  }
+  .verdict-title {
+    font-size: min(12.6vw, 52px);
+  }
+  .verdict-title[data-long] {
+    font-size: min(9.6vw, 40px);
+  }
+  .verdict-text {
+    display: -webkit-box;
+    overflow: hidden;
+    margin: 8px 0 0;
+    max-width: none;
+    font-size: 15px;
+    line-height: 1.33;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+  .verdict-advice,
+  .verdict-links .button[data-kind="quiet"] {
+    display: none;
+  }
+  .verdict-links {
+    position: absolute;
+    right: 0;
+    bottom: 100%;
+    margin-bottom: 4px;
+  }
+  .verdict-links .button {
+    min-height: 44px;
+    font-size: 16px;
+    padding: 0 14px 2px;
+  }
+  .strip {
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .sum {
+    justify-content: space-between;
+    gap: 2px;
+  }
+  .sum dt,
+  .sum small {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .sum b {
+    font-size: 25px;
+  }
+  .sum-sign {
+    margin-right: 0;
+    font-size: 19px;
+  }
+  .readout {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex: none;
+    min-height: 40px;
+    font-size: 14.5px;
+    line-height: 1.28;
+  }
+  .readout p {
+    -webkit-line-clamp: 2;
+  }
+  .readout .button {
+    flex: none;
+    font-size: 15px;
+  }
+}

@@ -1,0 +1,52 @@
+/*
+ * Two inks and what they make together. Yellow is always you, pink is always the job, orange is what you share.
+ * --ink-*  the full inks: discs, highlights, labels
+ * --fill-* the same inks for areas as large as the page. In the dark theme these are deep versions of the inks.
+ */
+:root {
+  --ink-you: #ffd23f;
+  --ink-job: #ff7ab6;
+  --ink-both: #ff642d;
+  --wine: #3b0a1e;
+  --night: #2a0716;
+  --blush: #ffefe8;
+
+  --ground: #f6e3ea;
+  --text: var(--wine);
+  --fill-you: #ffd23f;
+  --fill-job: #ff7ab6;
+  --fill-both: #ff642d;
+  --fill-wine: var(--night);
+  --paper: #ffffff;
+  --paper-text: var(--wine);
+  /* The two big words. At night they glow in their own inks. */
+  --word-you: var(--wine);
+  --word-job: var(--wine);
+}
+
+:root[data-theme="dark"] {
+  --ground: var(--night);
+  --text: var(--blush);
+  --fill-you: #4b2618;
+  --fill-job: #4f1831;
+  --fill-both: #571b10;
+  --paper: #1b030d;
+  --paper-text: var(--blush);
+  --word-you: var(--ink-you);
+  --word-job: var(--ink-job);
+}
+
+@theme inline {
+  --font-sans: var(--font-gabarito);
+  --color-you: var(--ink-you);
+  --color-job: var(--ink-job);
+  --color-both: var(--ink-both);
+  --color-wine: var(--wine);
+  --color-night: var(--night);
+  --color-blush: var(--blush);
+  --color-ground: var(--ground);
+  --color-text: var(--text);
+  --color-paper: var(--paper);
+  --color-paper-text: var(--paper-text);
+}
+

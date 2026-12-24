@@ -1,0 +1,111 @@
+/* Footer and the quiet pages */
+.foot {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: end;
+  gap: 40px 7vw;
+  padding: clamp(60px, 7vw, 130px) 2.8vw 36px;
+  background: var(--night);
+  color: var(--blush);
+}
+/* Crossed on the letter they share */
+.crossed {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  grid-template-areas: ". top ." "left middle right" ". bottom .";
+  justify-items: center;
+  font-weight: 900;
+  font-size: clamp(110px, 15vw, 270px);
+  line-height: 0.68;
+  letter-spacing: -0.05em;
+  user-select: none;
+}
+.crossed :nth-child(1) {
+  grid-area: top;
+}
+.crossed :nth-child(2) {
+  grid-area: left;
+}
+.crossed :nth-child(3) {
+  grid-area: middle;
+}
+.crossed :nth-child(4) {
+  grid-area: right;
+}
+.crossed :nth-child(5) {
+  grid-area: bottom;
+  line-height: 0.86;
+}
+.crossed [data-ink="you"] {
+  color: var(--ink-you);
+}
+.crossed [data-ink="job"] {
+  color: var(--ink-job);
+}
+.crossed [data-ink="both"] {
+  color: var(--ink-both);
+}
+.foot-text {
+  display: grid;
+  gap: 26px;
+}
+.foot-links,
+.foot-small {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 26px;
+}
+.foot-links a,
+.foot-small > * {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.foot-links {
+  font-weight: 800;
+  font-size: 20px;
+}
+.foot-small {
+  font-size: 16px;
+}
+.foot :focus-visible,
+.scene[data-ink="wine"] :focus-visible,
+.wine-page :focus-visible {
+  outline-color: var(--blush);
+}
+
+.reading {
+  min-height: 100svh;
+  padding: 130px 2.8vw clamp(80px, 9vw, 160px);
+  background: var(--here);
+}
+.reading .mid {
+  margin: 56px 0 14px;
+  font-size: clamp(27px, 2.6vw, 44px);
+}
+.reading p {
+  max-width: 64ch;
+  margin-bottom: 14px;
+  font-size: 19px;
+}
+.alone {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 24px;
+  min-height: 100svh;
+  padding: 90px 16px 40px;
+  text-align: center;
+}
+.alone-discs {
+  width: min(78vw, 620px);
+}
+@media (max-width: 819px) {
+  .foot {
+    grid-template-columns: none;
+    padding-inline: 16px;
+  }
+  .reading {
+    padding: 96px 16px 80px;
+  }
+}

@@ -1,0 +1,321 @@
+/* The long pages: one large area of ink per section, large type, and borders made of discs. */
+.scene {
+  --side-space: 2.8vw;
+  position: relative;
+  padding: clamp(110px, 13vw, 230px) var(--side-space) clamp(120px, 15vw, 260px);
+  background: var(--here);
+  color: var(--text);
+  overflow-x: clip;
+}
+/* The stage ends in a page full of yellow. The first heading already stands on it. */
+#bring {
+  z-index: 1;
+  margin-top: -24svh;
+  padding-top: 0;
+  background: linear-gradient(transparent 22svh, var(--here) 22svh);
+}
+[data-ink="you"] {
+  --here: var(--fill-you);
+}
+[data-ink="job"] {
+  --here: var(--fill-job);
+}
+[data-ink="both"] {
+  --here: var(--fill-both);
+}
+.scene[data-ink="wine"],
+.wine-page {
+  --here: var(--night);
+  --text: var(--blush);
+  --button-ink: var(--ink-both);
+  --button-text: var(--wine);
+  background: var(--night);
+  color: var(--blush);
+}
+.scene[data-ink="wine"] .button,
+.wine-page .button {
+  --plate: var(--ink-job);
+}
+.scene[data-ink="wine"] .button[data-kind="quiet"],
+.wine-page .button[data-kind="quiet"] {
+  --button-ink: transparent;
+  --button-text: currentColor;
+}
+.result-wait {
+  min-height: 100svh;
+  background: var(--fill-you);
+}
+#check,
+#more {
+  scroll-margin-top: 40px;
+}
+
+.big {
+  font-weight: 900;
+  font-size: clamp(56px, 9.3vw, 176px);
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+  text-wrap: balance;
+}
+.mid {
+  font-weight: 900;
+  font-size: clamp(34px, 4.3vw, 78px);
+  line-height: 0.94;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.lead {
+  max-width: 58ch;
+  font-size: clamp(18px, 1.5vw, 24px);
+  line-height: 1.42;
+  font-weight: 500;
+}
+.scene-head {
+  display: grid;
+  grid-template-columns: 7fr 5fr;
+  align-items: end;
+  gap: 24px 5vw;
+  margin-bottom: clamp(48px, 6.5vw, 120px);
+}
+.scene a:not(.button),
+.reading a,
+.alone a:not(.button),
+.foot a {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+.scene a:not(.button):hover,
+.reading a:hover,
+.foot a:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* Borders between sections. The lens opens while it passes the middle of the screen. */
+.edge {
+  view-timeline: --edge;
+  position: absolute;
+  left: -12vw;
+  right: -12vw;
+  top: 0;
+  height: clamp(70px, 13vw, 240px);
+  pointer-events: none;
+}
+.edge svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.edge[data-kind="cross"] {
+  translate: 0 -50%;
+  z-index: 1;
+}
+.edge[data-kind="rise"] {
+  translate: 0 -99%;
+  z-index: 1;
+}
+.edge[data-kind="rise"] svg {
+  transform-origin: bottom;
+}
+.edge[data-kind="sink"] {
+  top: -1px;
+}
+.edge[data-kind="sink"] svg {
+  transform-origin: top;
+}
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .edge svg {
+      animation: edge-open linear both;
+      animation-timeline: --edge;
+    }
+    .edge[data-kind="rise"] svg,
+    .edge[data-kind="sink"] svg {
+      animation-name: edge-swell;
+    }
+    .mark {
+      animation: mark-print linear both;
+      animation-timeline: view();
+      animation-range: entry 60% cover 34%;
+    }
+  }
+}
+@keyframes edge-open {
+  0%,
+  100% {
+    scale: 1 0.06;
+  }
+  50% {
+    scale: 1 1;
+  }
+}
+@keyframes edge-swell {
+  0% {
+    scale: 1 0.15;
+  }
+  60%,
+  100% {
+    scale: 1 1;
+  }
+}
+
+/* Words that count are printed over. Pink on yellow gives orange, as in real printing. */
+.mark {
+  margin: 0 -0.08em;
+  padding: 0.02em 0.2em 0.08em;
+  background: linear-gradient(var(--ink-both), var(--ink-both)) 0 0 / 100% 100% no-repeat;
+  color: var(--wine);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+/* While the ink runs over the words they already have to be readable, so only the light theme starts from bare paper. */
+:root[data-theme="dark"] .mark {
+  animation: none;
+}
+.mark[data-ink="job"] {
+  background-image: linear-gradient(var(--wine), var(--wine));
+  color: var(--ink-job);
+  animation: none;
+}
+@keyframes mark-print {
+  from {
+    background-size: 0 100%;
+  }
+}
+
+/* On and off are the idea of the site in small: apart, or on top of each other. */
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  text-align: left;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.switch-plate {
+  position: relative;
+  flex: none;
+  width: 72px;
+  height: 40px;
+  background: #3b0a1e;
+  clip-path: polygon(0 4%, 98.6% 0, 100% 95%, 1.4% 100%);
+}
+.switch-you,
+.switch-job,
+.switch-both {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--ink-you);
+  transition: translate 460ms cubic-bezier(0.3, 1.7, 0.45, 1);
+}
+.switch-you {
+  left: 8px;
+  top: 7px;
+}
+.switch-job {
+  right: 8px;
+  top: 7px;
+  overflow: hidden;
+  background: var(--ink-job);
+}
+/* The orange disc always lies exactly on the yellow one, and is only seen through the pink one. */
+.switch-both {
+  left: -30px;
+  top: 0;
+  background: var(--ink-both);
+}
+.switch:hover .switch-you {
+  translate: 3px 0;
+}
+.switch:hover .switch-job {
+  translate: -3px 0;
+}
+.switch:hover .switch-both {
+  translate: 6px 0;
+}
+.switch[aria-checked="true"] .switch-you {
+  translate: 12px 0;
+}
+.switch[aria-checked="true"] .switch-job {
+  translate: -12px 0;
+}
+.switch[aria-checked="true"] .switch-both {
+  translate: 24px 0;
+}
+.scene[data-ink="wine"] .switch-plate,
+.wine-page .switch-plate {
+  background: #571b2f;
+}
+
+/* Paper: text that people type, change or take with them */
+.sheet {
+  padding: 18px 22px 20px;
+  background: var(--paper);
+  color: var(--paper-text);
+  font-size: 18px;
+  line-height: 1.5;
+  clip-path: polygon(0 0.9%, 99.4% 0, 100% 99.3%, 0.5% 100%);
+}
+.blank {
+  padding: 0 0.25em;
+  background: rgb(255 100 45 / 0.28);
+  font-weight: 700;
+}
+:is(#more, .wine-page) .blank {
+  background: rgb(255 100 45 / 0.36);
+}
+
+.copy {
+  min-width: 170px;
+}
+.copy-sheets {
+  position: relative;
+  width: 20px;
+  height: 20px;
+}
+.copy-sheets::before,
+.copy-sheets::after {
+  content: "";
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: var(--ink-you);
+  transition: translate 380ms cubic-bezier(0.3, 1.9, 0.45, 1);
+}
+.copy-sheets::before {
+  left: -2px;
+  top: 4px;
+}
+.copy-sheets::after {
+  right: -2px;
+  top: 4px;
+  background: var(--ink-job);
+}
+.copy[data-state="done"] .copy-sheets::before {
+  translate: 5px 0;
+}
+.copy[data-state="done"] .copy-sheets::after {
+  translate: -5px 0;
+  background: var(--ink-both);
+}
+.scene[data-ink="wine"] .copy-sheets::before {
+  background: var(--wine);
+}
+
+@media (max-width: 819px) {
+  .scene {
+    --side-space: 16px;
+  }
+  .scene-head {
+    grid-template-columns: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

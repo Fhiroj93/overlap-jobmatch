@@ -1,0 +1,13 @@
+@import "tailwindcss";
+@import "./styles/tokens.css";
+@import "./styles/base.css";
+@import "./styles/stage.css";
+@import "./styles/editor.css";
+@import "./styles/sections.css";
+@import "./styles/result.css";
+@import "./styles/plan.css";
+@import "./styles/compare.css";
+@import "./styles/pages.css";
+
+/* The theme is a data attribute on <html>, set before the first paint. See src/lib/theme.ts */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
